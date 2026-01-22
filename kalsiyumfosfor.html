@@ -42,7 +42,7 @@
             <svg class="w-6 h-6 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             KBH Tedavi Asistanı
           </h1>
-          <p class="text-slate-400 text-xs md:text-sm mt-1 ml-8">Ca-P Dengesi Yönetimi</p>
+          <p class="text-slate-400 text-xs md:text-sm mt-1 ml-8">Diyaliz Hastaları İçin Ca-P Dengesi Yönetimi</p>
         </div>
         <div class="hidden md:block text-right opacity-90 text-xs font-semibold tracking-wide">
           <div class="text-blue-200 text-sm">MEÜ NEFROLOJİ</div>
@@ -57,26 +57,10 @@
       <!-- INPUT SECTION -->
       <div id="input-section" class="space-y-6 animate-fade-in">
         
-        <!-- 1. Hasta Tipi -->
-        <div class="bg-white/95 backdrop-blur-sm p-4 rounded-xl border border-slate-200 shadow-sm">
-          <label class="block text-sm font-bold text-slate-800 mb-3 uppercase tracking-wide flex items-center">
-            <span class="bg-blue-100 text-blue-700 rounded-full w-6 h-6 flex items-center justify-center text-xs mr-2 font-bold">1</span>
-            Hasta Grubu
-          </label>
-          <div class="grid grid-cols-2 gap-4">
-            <button onclick="setPatientType('predialysis')" id="btn-pre" class="p-4 border-2 rounded-xl text-center font-semibold transition-all duration-200 border-slate-200 text-slate-500 hover:bg-slate-50">
-              Evre 4-5 (Prediyaliz)
-            </button>
-            <button onclick="setPatientType('dialysis')" id="btn-dia" class="p-4 border-2 rounded-xl text-center font-semibold transition-all duration-200 border-blue-600 bg-blue-50 text-blue-900 shadow-sm ring-1 ring-blue-200">
-              Diyaliz (HD/PD)
-            </button>
-          </div>
-        </div>
-
-        <!-- 2. Mevcut İlaçlar -->
+        <!-- 1. Mevcut İlaçlar -->
         <div class="bg-slate-50/95 backdrop-blur-sm p-5 rounded-xl border border-slate-200">
           <label class="block text-sm font-bold text-slate-800 mb-4 uppercase tracking-wide flex items-center border-b pb-2 border-slate-200">
-            <span class="bg-blue-100 text-blue-700 rounded-full w-6 h-6 flex items-center justify-center text-xs mr-2 font-bold">2</span>
+            <span class="bg-blue-100 text-blue-700 rounded-full w-6 h-6 flex items-center justify-center text-xs mr-2 font-bold">1</span>
             HASTANIN ŞU ANDA KULLANDIĞI İLAÇLAR
           </label>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -161,9 +145,10 @@
           </div>
         </div>
 
+        <!-- 2. Laboratuvar Değerleri -->
         <div class="bg-white/95 backdrop-blur-sm p-4 rounded-xl border border-slate-100 shadow-sm">
           <label class="block text-sm font-bold text-slate-800 mb-4 uppercase tracking-wide flex items-center">
-            <span class="bg-blue-100 text-blue-700 rounded-full w-6 h-6 flex items-center justify-center text-xs mr-2 font-bold">3</span>
+            <span class="bg-blue-100 text-blue-700 rounded-full w-6 h-6 flex items-center justify-center text-xs mr-2 font-bold">2</span>
             Laboratuvar Değerleri
           </label>
           
@@ -207,13 +192,6 @@
                 <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-medium">pg/mL</span>
               </div>
             </div>
-          </div>
-          
-          <div id="predialysis-options" class="hidden mt-4 pt-4 border-t border-slate-200">
-             <label class="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" id="check-progressive" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300">
-                <span class="text-sm text-slate-700 font-medium">PTH değerinde progresif (sürekli) artış var mı?</span>
-             </label>
           </div>
         </div>
 
@@ -275,7 +253,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-let currentPatientType = 'dialysis'; 
 let calculatedCa = null;
 
 const DRUG_INFO = {
@@ -348,23 +325,6 @@ function getDrugCardHTML(key) {
     </div>`;
 }
 
-function setPatientType(type) {
-  currentPatientType = type;
-  const btnPre = document.getElementById('btn-pre');
-  const btnDia = document.getElementById('btn-dia');
-  const preOptions = document.getElementById('predialysis-options');
-
-  if (type === 'predialysis') {
-    btnPre.className = "p-4 border-2 rounded-xl text-center font-semibold transition-all duration-200 border-blue-600 bg-blue-50 text-blue-900 shadow-sm ring-1 ring-blue-200";
-    btnDia.className = "p-4 border-2 rounded-xl text-center font-semibold transition-all duration-200 border-slate-200 text-slate-500 hover:bg-slate-50";
-    preOptions.classList.remove('hidden');
-  } else {
-    btnDia.className = "p-4 border-2 rounded-xl text-center font-semibold transition-all duration-200 border-blue-600 bg-blue-50 text-blue-900 shadow-sm ring-1 ring-blue-200";
-    btnPre.className = "p-4 border-2 rounded-xl text-center font-semibold transition-all duration-200 border-slate-200 text-slate-500 hover:bg-slate-50";
-    preOptions.classList.add('hidden');
-  }
-}
-
 function calculateCorrectedCa() {
   const ca = parseFloat(document.getElementById('input-ca').value);
   const alb = parseFloat(document.getElementById('input-alb').value);
@@ -385,35 +345,25 @@ function calculateCorrectedCa() {
   }
 }
 
-function getCategoryFromValues(p, corrCa, pth, isPredialysis, isProgressivePTH) {
+function getCategoryFromValues(p, corrCa, pth) {
   let catP = 'normal';
   let catCa = 'normal';
   let catPTH = 'normal';
 
-  if (isPredialysis) {
-    if (p > 5.5) catP = 'high_treat';
-    else if (p >= 4.5) catP = 'high_diet';
-    else catP = 'normal';
-  } else {
-    if (p > 5.5) catP = 'high';
-    else if (p >= 3.5) catP = 'target';
-    else catP = 'low';
-  }
+  // Diyaliz Sınırları
+  if (p > 5.5) catP = 'high';
+  else if (p >= 3.5) catP = 'target';
+  else catP = 'low';
 
   if (corrCa < 8.4) catCa = 'low';
   else if (corrCa > 10.5) catCa = 'high';
-  else if (corrCa >= 10.2 && !isPredialysis) catCa = 'borderline';
+  else if (corrCa >= 10.2) catCa = 'borderline'; // Prediyaliz kaldırıldığı için direkt kontrol
   else catCa = 'normal';
 
-  if (isPredialysis) {
-    if (isProgressivePTH) catPTH = 'progressive_high';
-    else catPTH = 'normal';
-  } else {
-    if (pth < 150) catPTH = 'low_150';
-    else if (pth >= 150 && pth < 300) catPTH = 'target'; 
-    else if (pth >= 300 && pth < 600) catPTH = 'high_300_600'; 
-    else if (pth >= 600) catPTH = 'very_high_600'; 
-  }
+  if (pth < 150) catPTH = 'low_150';
+  else if (pth >= 150 && pth < 300) catPTH = 'target'; 
+  else if (pth >= 300 && pth < 600) catPTH = 'high_300_600'; 
+  else if (pth >= 600) catPTH = 'very_high_600'; 
 
   return { catP, catCa, catPTH };
 }
@@ -422,7 +372,6 @@ function analyze() {
   try {
     const pVal = parseFloat(document.getElementById('input-p').value);
     const pthVal = parseFloat(document.getElementById('input-pth').value);
-    const isProgressive = document.getElementById('check-progressive').checked;
     
     const medsCheckboxes = document.querySelectorAll('input[name="meds"]:checked');
     const currentMeds = Array.from(medsCheckboxes).map(cb => cb.value);
@@ -432,8 +381,8 @@ function analyze() {
         return;
     }
 
-    const cats = getCategoryFromValues(pVal, calculatedCa, pthVal, currentPatientType === 'predialysis', isProgressive);
-    const result = getTreatmentResult(currentPatientType, cats.catP, cats.catCa, cats.catPTH, currentMeds, calculatedCa, pVal, pthVal);
+    const cats = getCategoryFromValues(pVal, calculatedCa, pthVal);
+    const result = getTreatmentResult(cats.catP, cats.catCa, cats.catPTH, currentMeds, calculatedCa, pVal, pthVal);
 
     if (result) {
         renderResult(result, cats, pVal, calculatedCa, pthVal, currentMeds);
@@ -462,8 +411,6 @@ function resetForm() {
     document.getElementById('input-pth').value = '';
     document.getElementById('display-corrected-ca').textContent = '--';
     document.querySelectorAll('input[name="meds"]').forEach(cb => cb.checked = false);
-    
-    setPatientType('dialysis');
     backToEdit();
 }
 
@@ -473,7 +420,7 @@ function renderResult(result, cats, valP, valCa, valPTH, currentMeds) {
       const medsContainer = document.getElementById('current-meds-display');
       const productVal = (valCa * valP).toFixed(0);
 
-      document.getElementById('badge-type').textContent = currentPatientType === 'predialysis' ? 'Prediyaliz' : 'Diyaliz';
+      document.getElementById('badge-type').textContent = 'Diyaliz Hastası';
       
       const bCa = document.getElementById('badge-ca');
       bCa.textContent = `Düz. Ca: ${valCa.toFixed(2)}`;
@@ -488,14 +435,14 @@ function renderResult(result, cats, valP, valCa, valPTH, currentMeds) {
 
       const bP = document.getElementById('badge-p');
       bP.textContent = `P: ${valP}`;
-      bP.className = (cats.catP.includes('high')) ? "px-3 py-1 rounded-full bg-rose-500 text-white font-semibold border-none" : "px-3 py-1 rounded-full bg-emerald-500 text-white font-semibold border-none";
+      bP.className = (cats.catP === 'high') ? "px-3 py-1 rounded-full bg-rose-500 text-white font-semibold border-none" : "px-3 py-1 rounded-full bg-emerald-500 text-white font-semibold border-none";
 
       const bPTH = document.getElementById('badge-pth');
       bPTH.textContent = `PTH: ${valPTH}`;
       let pthColor = "bg-slate-500 text-white";
       if (cats.catPTH === 'target') pthColor = "bg-emerald-500 text-white";
       else if (cats.catPTH === 'low_150') pthColor = "bg-amber-500 text-white";
-      else if (cats.catPTH.includes('high')) pthColor = "bg-rose-500 text-white";
+      else if (cats.catPTH.includes('high') || cats.catPTH === 'very_high_600') pthColor = "bg-rose-500 text-white";
       bPTH.className = `px-3 py-1 rounded-full font-semibold border-none ${pthColor}`;
       
       const bProduct = document.getElementById('badge-product');
@@ -556,7 +503,7 @@ function renderResult(result, cats, valP, valCa, valPTH, currentMeds) {
   }
 }
 
-function getTreatmentResult(patientType, phosphorus, calcium, pth, currentMeds, numericCa, numericP, numericPTH) {
+function getTreatmentResult(phosphorus, calcium, pth, currentMeds, numericCa, numericP, numericPTH) {
   const hasCaBinder = currentMeds.includes('ca_binder');
   const hasSevelamer = currentMeds.includes('sevelamer');
   const hasLanthanum = currentMeds.includes('lanthanum');
@@ -578,435 +525,371 @@ function getTreatmentResult(patientType, phosphorus, calcium, pth, currentMeds, 
       emergencyTreats.push("ACİL: Düzeltilmiş Ca < 7.5 mg/dL! IV Kalsiyum Glukonat replasmanı önerilir.");
   }
   
-  if (patientType === 'dialysis') {
-    // --- 1. PTH > 900 RULES (SEVERE SHPT) ---
-    if (numericPTH > 900) {
-        if (hasCinacalcet && hasOralVitD) {
-             if (caPProduct < 55) {
-                treatments.push("DİRENÇLİ SHPT (PTH > 900): Sinakalset ve Oral D vitaminine yanıt yetersiz. Oral D vitaminini IV D Vitamini (Parikalsitol/Kalsitriol) ile değiştirmeyi düşünün.");
-                recommendedDrugs.push('iv_vit_d');
-                recommendedDrugs.push('paricalcitol');
-             } else {
-                treatments.push("DİRENÇLİ SHPT (PTH > 900): Ca x P > 55 olduğu için Oral D vitamini kesilmelidir (IV forma geçilmez).");
-             }
-        }
-        else if (hasCinacalcet && (hasIVVitD || hasParicalcitol)) {
-             treatments.push("DİRENÇLİ SHPT (PTH > 900): Maksimal medikal tedaviye dirençli. İlaç dozlarını maksimize edin ve Cerrahi Paratiroidektomiyi değerlendirin.");
-        }
-    }
-
-    // --- 2. GÜVENLİK KURALI: D VİT -> SİNAKALSET GEÇİŞİ ---
-    if (hasActiveVitD && caPProduct < 55 && numericPTH > 600) {
-        treatments.push("GEÇİŞ/BAŞLA: Ca x P < 55 ve PTH > 600 olduğu için D Vitaminini kesip Sinakalset tedavisine geçilmesi önerilir.");
-        recommendedDrugs.push('cinacalcet');
-        
-        return {
-            title: 'Sinakalset Tedavisine Geçiş',
-            treatments: [...emergencyTreats, ...treatments],
-            borderColor: 'border-purple-300',
-            bgColor: 'bg-purple-50',
-            recommendedDrugs: recommendedDrugs
-        };
-    }
-
-    // --- 3. YENİ KURAL: İLAÇSIZ HASTA, PTH > 600, Ca x P < 55 ---
-    if (!hasActiveVitD && !hasCinacalcet && numericPTH > 600 && caPProduct < 55) {
-         treatments.push("BAŞLA: PTH > 600, Ca x P < 55 ve hasta ilaçsız. Oral veya IV Aktif D Vitamini başlanması önerilir.");
-         recommendedDrugs.push('iv_vit_d');
-         recommendedDrugs.push('oral_vit_d');
-         
-         if (numericP > 5.5) {
-             treatments.push("BAŞLA: Fosfor yüksekliği için fosfor bağlayıcı tedavi de eklenmelidir.");
-             if (hasNoBinder) {
-                 if (numericCa > 10.0) {
-                     treatments.push("BAŞLA: Kalsiyum yüksek olduğu için Sevelamer/Lanthanum tercih ediniz.");
-                     recommendedDrugs.push('sevelamer');
-                 } else {
-                     treatments.push("BAŞLA: Kalsiyum Asetat (Binder) başlayın.");
-                     recommendedDrugs.push('ca_binder');
-                 }
-             } else {
-                 treatments.push("DEVAM/ARTIR: Mevcut fosfor bağlayıcı tedaviye devam edin veya dozu artırın.");
-             }
-         }
-
-         return {
-            title: 'Sekonder Hiperparatiroidi Başlangıç Tedavisi',
-            treatments: [...emergencyTreats, ...treatments],
-            borderColor: 'border-blue-300',
-            bgColor: 'bg-blue-50',
-            recommendedDrugs: recommendedDrugs
-        };
-    }
-
-    // --- 4. CA X P & ORAL VIT D OPTIMIZATION ---
-    if (caPProduct >= 55) {
-         if (hasActiveVitD) {
-             if (hasOralVitD) {
-                 treatments.push("KESİN: Ca x P > 55. Oral Aktif D vitaminini IV forma geçirmeden direkt KESİN.");
-             } else {
-                 treatments.push("KESİN: Ca x P çarpımı ≥ 55 olduğu için Aktif (IV) D Vitamini kesilmelidir.");
-             }
-         }
-         if (numericPTH >= 600 && numericCa > 8.4 && !hasCinacalcet) {
-             treatments.push("GEÇİŞ/BAŞLA: Ca x P yüksek ve PTH ≥ 600 olduğu için D vitamini yerine Sinakalset başlanmalıdır.");
-             recommendedDrugs.push('cinacalcet');
-         }
-    } else {
-        // Ca x P < 55
-        if (hasOralVitD) {
-             treatments.push("OPTIMIZASYON: Ca x P < 55. Oral D vitamini yerine biyoyararlanımı daha kontrollü olan IV D Vitamini (Parikalsitol/Kalsitriol) formuna geçilmesi önerilir.");
-             recommendedDrugs.push('iv_vit_d');
-             recommendedDrugs.push('paricalcitol');
-        }
-    }
-
-    // --- SPECIAL SCENARIO: Hypocalcemia & Hyperphosphatemia ---
-    if (numericCa < 8.5 && numericP > 5.5) {
-        if (caPProduct >= 55) {
-             treatments.push(`UYARI: Hipokalsemi var ancak Ca x P çarpımı (${caPProduct.toFixed(0)}) ≥ 55 olduğu için Aktif D Vitamini başlanması RİSKLİDİR.`);
-             treatments.push("ÖNERİ: Öncelikli olarak Fosfor bağlayıcılar ile fosforu düşürün.");
-             
-             if (hasNoBinder) {
-                 treatments.push("BAŞLA: Kalsiyum Asetat/Karbonat (Binder) başlayın.");
-                 recommendedDrugs.push('ca_binder');
-             } else if (hasCaBinder) {
-                 treatments.push("DEVAM/ARTIR: Kalsiyum Asetat dozunu artırın.");
-             }
-        } 
-        else {
-            if (hasNoMeds && numericPTH < 600) {
-                treatments.push("BAŞLA: Ca düşük, P yüksek, Ca x P < 55 ve PTH < 600. Oral Aktif D Vitamini başlanması önerilir.");
-                recommendedDrugs.push('oral_vit_d');
-            }
-            else if (hasOralVitD) {
-                treatments.push("GEÇİŞ: Oral D vitamini yerine IV Aktif D Vitamini (Kalsitriol) formuna geçin.");
-                recommendedDrugs.push('iv_vit_d');
-            }
-            else if (numericPTH > 600 && !hasParicalcitol) {
-                if (!hasActiveVitD) {
-                     treatments.push("GEÇİŞ/BAŞLA: PTH > 600 olduğu için Parikalsitol tedavisine geçilmesi önerilir.");
-                     recommendedDrugs.push('paricalcitol');
-                }
-            }
-            
-            if (hasNoBinder) {
-                 treatments.push("BAŞLA: Ayrıca Kalsiyum Asetat/Karbonat (Binder) eklenmesi uygundur.");
-                 recommendedDrugs.push('ca_binder');
-            }
-        }
-
-        return {
-            title: 'Hipokalsemi ve Hiperfosfatemi Yönetimi',
-            treatments: [...emergencyTreats, ...treatments],
-            borderColor: 'border-purple-300',
-            bgColor: 'bg-purple-50',
-            recommendedDrugs: recommendedDrugs
-        };
-    }
-
-    if (hasCinacalcet) {
-        if (numericCa < 8.4) {
-             treatments.push("ACİL KESİN: Kalsiyum < 8.4 olduğu için Sinakalset durdurulmalıdır.");
-        }
-        else if (numericPTH < 300) {
-             treatments.push("KESİN: PTH < 300 (aşırı baskılanma riski) nedeniyle Sinakalset kesilmelidir.");
-        }
-    }
-
-    if (caPProduct >= 55 && numericPTH < 150) {
-        treatments.push("UYARI: Ca x P > 55 ve PTH < 150! Adinamik kemik hastalığı riski yüksektir.");
-        if (hasActiveVitD || hasCinacalcet) {
-            treatments.push("KESİN: Tüm PTH düşürücü tedavileri (D Vitamini, Sinakalset) derhal kesin.");
-        }
-        return {
-            title: 'Yüksek Riskli Adinamik Kemik Hastalığı',
-            treatments: [...emergencyTreats, ...treatments],
-            borderColor: 'border-rose-400',
-            bgColor: 'bg-rose-50',
-            recommendedDrugs: []
-        };
-    }
-
-    if (numericPTH < 150) {
-      if (hasCinacalcet) treatments.push("KESİN: PTH < 150 (Adinamik Kemik). Sinakalset (Kalsimimetik) derhal kesilmelidir.");
-      if (hasActiveVitD) treatments.push("KESİN: PTH < 150 (Adinamik Kemik). Oral veya IV Aktif D Vitamini kesilmelidir.");
-      if (hasCaBinder) treatments.push("KESİN: PTH < 150 (Adinamik Kemik). Kalsiyum içeren fosfor bağlayıcılar kesilmelidir.");
-      
-      treatments.push("UYARI: Adinamik kemik hastalığı riski nedeniyle PTH baskılayan tüm tedaviler (Kalsiyumlu bağlayıcılar, Kalsimimetikler, Oral/IV Kalsiyum) durdurulmalıdır.");
-      treatments.push("DEĞERLENDİR: Diyalizat kalsiyumunu düşürmeyi değerlendirin.");
-      
-      let finalTreats = [...emergencyTreats, ...treatments];
-      if(finalTreats.length === 0) finalTreats = ['PTH < 150. Baskılayıcı tedavi vermeyiniz.', 'İZLEM: Takibe devam edin.'];
-
-      return {
-        title: 'Adinamik Kemik Hastalığı Yönetimi',
-        treatments: finalTreats,
-        borderColor: 'border-amber-200',
-        bgColor: 'bg-amber-50',
-        recommendedDrugs: []
-      };
-    }
-
-    if (numericCa < 8.5) {
-        if (numericPTH > 150) {
-             if (caPProduct < 55) {
-                if(!hasIVVitD && !hasParicalcitol) {
-                    treatments.push("ÖNERİ: Ca < 8.5 ve PTH > 150 olduğu için IV D Vitamini (Parikalsitol/Kalsitriol) başlanması uygundur.");
-                    recommendedDrugs.push('iv_vit_d');
-                } else {
-                    treatments.push("DEVAM: IV D Vitamini tedavisine devam edin.");
-                }
-             }
-        }
-    }
-
-    if (numericCa > 10.0 && hasCaBinder) {
-        treatments.push("KESİN: Kalsiyum > 10.0 olduğu için Kalsiyum içeren bağlayıcıyı kesin.");
-        treatments.push("GEÇ/BAŞLA: Sevelamer veya Lanthanum'a geçin.");
-        recommendedDrugs.push('sevelamer');
-        recommendedDrugs.push('lanthanum');
-        
-        return {
-            title: 'Kalsiyum Yükünün Azaltılması',
-            treatments: [...emergencyTreats, ...treatments],
-            borderColor: 'border-rose-200',
-            bgColor: 'bg-white',
-            recommendedDrugs: recommendedDrugs
-        };
-    }
-
-    if (phosphorus === 'high') {
-        if (numericPTH >= 150 && numericPTH <= 600 && caPProduct < 55) {
-             if (hasOralVitD) {
-                 treatments.push("GEÇİŞ: Oral aktif D vitamini yerine daha etkili olan IV forma (Parikalsitol) geçilmesi önerilir.");
-                 recommendedDrugs.push('paricalcitol');
-             } else if (hasIVVitD || hasParicalcitol) {
-                 treatments.push("DOZ AYARI: IV Aktif D Vitamini/Parikalsitol dozunu PTH (150-600) seviyesine göre titre edin.");
-             }
-        }
-
-        if (hasNoBinder && numericCa < 7.5) {
-            treatments.push("BAŞLA: Kalsiyum Asetat/Karbonat (Hem Ca yükseltir hem P düşürür).");
-            recommendedDrugs.push('ca_binder');
-            
-            return {
-                title: 'Ağır Hipokalsemi ve Hiperfosfatemi',
-                treatments: [...emergencyTreats, ...treatments],
-                borderColor: 'border-rose-300',
-                bgColor: 'bg-rose-50',
-                recommendedDrugs: recommendedDrugs
-            };
-        }
-
-        if (hasNoBinder && numericCa >= 7.5 && numericCa < 8.5) {
-            treatments.push("BAŞLA: Oral Kalsiyum Replasmanı (Ca düşüklüğünü düzeltmek için).");
-            treatments.push("BAŞLA: Kalsiyum Asetat/Karbonat (Binder olarak).");
-            recommendedDrugs.push('ca_binder');
-
-            return {
-                title: 'Hipokalsemi ve Hiperfosfatemi Yönetimi',
-                treatments: [...emergencyTreats, ...treatments],
-                borderColor: 'border-amber-200',
-                bgColor: 'bg-amber-50',
-                recommendedDrugs: recommendedDrugs
-            };
-        }
-
-        if (hasCaBinder && numericCa < 10.5) {
-            treatments.push("GEÇİŞ: Mevcut Kalsiyum içeren bağlayıcıya rağmen Fosfor > 5.5 mg/dL. Sevelamer veya Lanthanum'a geçilmesi önerilir.");
-            recommendedDrugs.push('sevelamer');
-            recommendedDrugs.push('lanthanum');
-
-            return {
-                title: 'Fosfor Bağlayıcı Değişikliği',
-                treatments: [...emergencyTreats, ...treatments],
-                borderColor: 'border-indigo-200',
-                bgColor: 'bg-white',
-                recommendedDrugs: recommendedDrugs
-            };
-        }
-
-        if (!hasSevelamer && !hasLanthanum && !hasCaBinder) {
-             if (numericCa > 10.0) {
-                 treatments.push("BAŞLA: Sevelamer veya Lanthanum (Ca yüksek olduğu için).");
-                 recommendedDrugs.push('sevelamer');
-             } else {
-                 treatments.push("BAŞLA: Kalsiyum Asetat (İlk tercih).");
-                 recommendedDrugs.push('ca_binder');
-             }
-        }
-        else if (hasSevelamer || hasLanthanum) {
-            treatments.push("DEVAM/ARTIR: Mevcut kalsiyumsuz bağlayıcı dozunu optimize edin.");
-        }
-        
-        return {
-            title: 'Hiperfosfatemi Yönetimi (P > 5.5 mg/dL)',
-            treatments: [...emergencyTreats, ...treatments],
-            borderColor: 'border-blue-200',
-            bgColor: 'bg-white',
-            recommendedDrugs: recommendedDrugs.length > 0 ? recommendedDrugs : (numericCa > 10 ? ['sevelamer'] : ['ca_binder'])
-        };
-    }
-
-    if (calcium === 'high') {
-      if (hasCaBinder) treatments.push("KESİN: Kalsiyum içeren bağlayıcıları (Ca-Asetat) kesin.");
-      if (hasActiveVitD) treatments.push("KESİN: Aktif D Vitaminini kesin.");
-      
-      if (!hasSevelamer && !hasLanthanum) {
-          treatments.push("BAŞLA: Sevelamer veya Lanthanum (Kalsiyumsuz bağlayıcı).");
-          recommendedDrugs.push('sevelamer');
-      } 
-      
-      if (pth === 'very_high_600' || pth === 'high_300_600') {
-          treatments.push("BAŞLA/DEVAM: Sinakalset (Ca düşürür, ideal tercih).");
-          recommendedDrugs.push('cinacalcet');
+  // --- 1. PTH > 900 RULES (SEVERE SHPT) ---
+  if (numericPTH > 900) {
+      if (hasCinacalcet && hasOralVitD) {
+           if (caPProduct < 55) {
+              treatments.push("DİRENÇLİ SHPT (PTH > 900): Sinakalset ve Oral D vitaminine yanıt yetersiz. Oral D vitaminini IV D Vitamini (Parikalsitol/Kalsitriol) ile değiştirmeyi düşünün.");
+              recommendedDrugs.push('iv_vit_d');
+              recommendedDrugs.push('paricalcitol');
+           } else {
+              treatments.push("DİRENÇLİ SHPT (PTH > 900): Ca x P > 55 olduğu için Oral D vitamini kesilmelidir (IV forma geçilmez).");
+           }
       }
+      else if (hasCinacalcet && (hasIVVitD || hasParicalcitol)) {
+           treatments.push("DİRENÇLİ SHPT (PTH > 900): Maksimal medikal tedaviye dirençli. İlaç dozlarını maksimize edin ve Cerrahi Paratiroidektomiyi değerlendirin.");
+      }
+  }
 
+  // --- 2. GÜVENLİK KURALI: D VİT -> SİNAKALSET GEÇİŞİ ---
+  if (hasActiveVitD && caPProduct < 55 && numericPTH > 600) {
+      treatments.push("GEÇİŞ/BAŞLA: Ca x P < 55 ve PTH > 600 olduğu için D Vitaminini kesip Sinakalset tedavisine geçilmesi önerilir.");
+      recommendedDrugs.push('cinacalcet');
+      
       return {
-        title: 'Hiperkalsemi Yönetimi',
-        treatments: [...emergencyTreats, ...treatments],
-        borderColor: 'border-rose-200',
-        bgColor: 'bg-white',
-        recommendedDrugs: recommendedDrugs
+          title: 'Sinakalset Tedavisine Geçiş',
+          treatments: [...emergencyTreats, ...treatments],
+          borderColor: 'border-purple-300',
+          bgColor: 'bg-purple-50',
+          recommendedDrugs: recommendedDrugs
       };
-    }
+  }
 
-    if (phosphorus === 'target') {
-        if (pth === 'target') {
-            let finalTreats = [...emergencyTreats];
-            if (numericPTH >= 150 && numericPTH <= 600 && caPProduct < 55) {
-                 if (hasOralVitD) {
-                     finalTreats.push("GEÇİŞ: PTH 150-600 aralığında Oral D Vitamini yerine IV forma (Parikalsitol) geçilmesi önerilir.");
-                     recommendedDrugs.push('paricalcitol');
-                 } else if (hasIVVitD || hasParicalcitol) {
-                     finalTreats.push("DOZ AYARI: IV Aktif D Vitamini/Parikalsitol dozunu PTH (150-600) seviyesine göre titre edin.");
-                 }
-            }
-            finalTreats.push("DEVAM: Mevcut tedaviye aynen devam edin.");
-            finalTreats.push('İZLEM: 3 ayda bir kontrol.');
-
-            return {
-                title: 'Hedef Değerlerde (P: 3.5-5.5)',
-                treatments: finalTreats,
-                borderColor: 'border-emerald-200',
-                bgColor: 'bg-emerald-50',
-                recommendedDrugs: recommendedDrugs
-            };
-        }
-        if (pth === 'high_300_600' || pth === 'very_high_600') {
-             treatments.push('DEVAM: Fosfor diyeti devam.');
-             
-             if (numericPTH >= 150 && numericPTH <= 600 && caPProduct < 55) {
-                 if (hasOralVitD) {
-                     treatments.push("GEÇİŞ: PTH 150-600 aralığında Oral D Vitamini yerine IV forma (Parikalsitol) geçilmesi önerilir.");
-                     recommendedDrugs.push('paricalcitol');
-                 } else if (hasIVVitD || hasParicalcitol) {
-                     treatments.push("DOZ AYARI: IV Aktif D Vitamini/Parikalsitol dozunu PTH (150-600) seviyesine göre titre edin.");
-                 }
-             }
-
-             if (pth === 'very_high_600') {
-                 if (numericCa < 8.4) {
-                     treatments.push("UYARI: PTH yüksek ancak Ca < 8.4 olduğu için Sinakalset başlanamaz.");
-                     if(caPProduct < 55) {
-                         treatments.push("BAŞLA: Aktif D Vitamini (Ca yükseltir, PTH düşürür).");
-                         recommendedDrugs.push('iv_vit_d');
-                     }
-                 } else {
-                     if(!hasCinacalcet) { treatments.push("BAŞLA: Sinakalset (PTH ≥ 600)"); recommendedDrugs.push('cinacalcet'); }
-                     else { treatments.push("DEVAM: Sinakalset dozunu titret edin."); recommendedDrugs.push('cinacalcet'); }
-                 }
-             } else {
-                 if (!hasActiveVitD && !hasCinacalcet && calcium !== 'high' && caPProduct < 55) {
-                     treatments.push("BAŞLA: Parikalsitol (IV).");
-                     recommendedDrugs.push('paricalcitol');
-                 }
-             }
-             
-            return {
-                title: 'Sekonder Hiperparatiroidi Tedavisi',
-                treatments: [...emergencyTreats, ...treatments],
-                borderColor: 'border-blue-200',
-                bgColor: 'bg-white',
-                recommendedDrugs: recommendedDrugs
-            };
-        }
-    }
-    
-    treatments.push(hasCaBinder ? 'DEVAM: Kalsiyum Asetat tedavisine devam edin.' : 'BAŞLA: Kalsiyum Asetat (3x1 ile başla).');
-    treatments.push('İZLEM: PTH takibi yapın.');
-
-    return {
-        title: 'Standart Tedavi',
-        treatments: [...emergencyTreats, ...treatments],
-        borderColor: 'border-slate-200',
-        bgColor: 'bg-white',
-        recommendedDrugs: ['ca_binder']
-    };
-
-  } 
-  
-  else {
-    if (phosphorus === 'high_diet') {
-        treatments.push("ÖNERİ: Serum Fosforu 4.5 - 5.5 mg/dL aralığındadır.");
-        treatments.push("BAŞLA: Fosfor kısıtlı diyet modifikasyonu (İlaçsız dönem).");
-        treatments.push("İZLEM: Fosfor > 5.5 mg/dL olursa medikal tedavi başlayın.");
-        
-        return {
-            title: 'Prediyaliz: Diyet ile Yönetim',
-            treatments: [...emergencyTreats, ...treatments],
-            borderColor: 'border-amber-200',
-            bgColor: 'bg-amber-50',
-            recommendedDrugs: []
-        };
-    }
-
-    if (phosphorus === 'high_treat') {
-       treatments.push("UYARI: Serum Fosforu > 5.5 mg/dL. Medikal tedavi (Binder) başlanmalıdır.");
+  // --- 3. YENİ KURAL: İLAÇSIZ HASTA, PTH > 600, Ca x P < 55 ---
+  if (!hasActiveVitD && !hasCinacalcet && numericPTH > 600 && caPProduct < 55) {
+       treatments.push("BAŞLA: PTH > 600, Ca x P < 55 ve hasta ilaçsız. Oral veya IV Aktif D Vitamini başlanması önerilir.");
+       recommendedDrugs.push('iv_vit_d');
+       recommendedDrugs.push('oral_vit_d');
        
-       if (calcium === 'high') {
-           if (hasCaBinder) treatments.unshift("KESİN: Kalsiyumlu bağlayıcıları kesin.");
-           treatments.push("BAŞLA: Sevelamer (Rapor Gerekli).");
-           recommendedDrugs.push('sevelamer');
-       } else {
-           treatments.push('BAŞLA/DEVAM: Kalsiyum Asetat (Öğünle birlikte). İlk tercih.');
-           recommendedDrugs.push('ca_binder');
+       if (numericP > 5.5) {
+           treatments.push("BAŞLA: Fosfor yüksekliği için fosfor bağlayıcı tedavi de eklenmelidir.");
+           if (hasNoBinder) {
+               if (numericCa > 10.0) {
+                   treatments.push("BAŞLA: Kalsiyum yüksek olduğu için Sevelamer/Lanthanum tercih ediniz.");
+                   recommendedDrugs.push('sevelamer');
+               } else {
+                   treatments.push("BAŞLA: Kalsiyum Asetat (Binder) başlayın.");
+                   recommendedDrugs.push('ca_binder');
+               }
+           } else {
+               treatments.push("DEVAM/ARTIR: Mevcut fosfor bağlayıcı tedaviye devam edin veya dozu artırın.");
+           }
        }
 
        return {
-        title: 'Prediyaliz: Hiperfosfatemi Tedavisi',
-        treatments: [...emergencyTreats, ...treatments],
-        borderColor: 'border-blue-200',
-        bgColor: 'bg-white',
-        recommendedDrugs: recommendedDrugs
+          title: 'Sekonder Hiperparatiroidi Başlangıç Tedavisi',
+          treatments: [...emergencyTreats, ...treatments],
+          borderColor: 'border-blue-300',
+          bgColor: 'bg-blue-50',
+          recommendedDrugs: recommendedDrugs
       };
-    }
+  }
 
-    if (phosphorus === 'normal' && calcium === 'normal' && pth === 'progressive_high') {
-      treatments.push('DEĞERLENDİR: 25-OH D vit düzeyine bakın.');
-      treatments.push('BAŞLA: Eksikse Kolekalsiferol (Devit-3) replasmanı yapın.');
-      treatments.push(hasActiveVitD ? 'UYARI: Prediyalizde rutin aktif D vit (Rocaltrol) önerilmez, kesmeyi değerlendirin.' : 'UYARI: Aktif D vit hemen başlamayın.');
+  // --- 4. CA X P & ORAL VIT D OPTIMIZATION ---
+  if (caPProduct >= 55) {
+       if (hasActiveVitD) {
+           if (hasOralVitD) {
+               treatments.push("KESİN: Ca x P > 55. Oral Aktif D vitaminini IV forma geçirmeden direkt KESİN.");
+           } else {
+               treatments.push("KESİN: Ca x P çarpımı ≥ 55 olduğu için Aktif (IV) D Vitamini kesilmelidir.");
+           }
+       }
+       if (numericPTH >= 600 && numericCa > 8.4 && !hasCinacalcet) {
+           treatments.push("GEÇİŞ/BAŞLA: Ca x P yüksek ve PTH ≥ 600 olduğu için D vitamini yerine Sinakalset başlanmalıdır.");
+           recommendedDrugs.push('cinacalcet');
+       }
+  } else {
+      // Ca x P < 55
+      if (hasOralVitD) {
+           treatments.push("OPTIMIZASYON: Ca x P < 55. Oral D vitamini yerine biyoyararlanımı daha kontrollü olan IV D Vitamini (Parikalsitol/Kalsitriol) formuna geçilmesi önerilir.");
+           recommendedDrugs.push('iv_vit_d');
+           recommendedDrugs.push('paricalcitol');
+      }
+  }
+
+  // --- SPECIAL SCENARIO: Hypocalcemia & Hyperphosphatemia ---
+  if (numericCa < 8.5 && numericP > 5.5) {
+      if (caPProduct >= 55) {
+           treatments.push(`UYARI: Hipokalsemi var ancak Ca x P çarpımı (${caPProduct.toFixed(0)}) ≥ 55 olduğu için Aktif D Vitamini başlanması RİSKLİDİR.`);
+           treatments.push("ÖNERİ: Öncelikli olarak Fosfor bağlayıcılar ile fosforu düşürün.");
+           
+           if (hasNoBinder) {
+               treatments.push("BAŞLA: Kalsiyum Asetat/Karbonat (Binder) başlayın.");
+               recommendedDrugs.push('ca_binder');
+           } else if (hasCaBinder) {
+               treatments.push("DEVAM/ARTIR: Kalsiyum Asetat dozunu artırın.");
+           }
+      } 
+      else {
+          if (hasNoMeds && numericPTH < 600) {
+              treatments.push("BAŞLA: Ca düşük, P yüksek, Ca x P < 55 ve PTH < 600. Oral Aktif D Vitamini başlanması önerilir.");
+              recommendedDrugs.push('oral_vit_d');
+          }
+          else if (hasOralVitD) {
+              treatments.push("GEÇİŞ: Oral D vitamini yerine IV Aktif D Vitamini (Kalsitriol) formuna geçin.");
+              recommendedDrugs.push('iv_vit_d');
+          }
+          else if (numericPTH > 600 && !hasParicalcitol) {
+              if (!hasActiveVitD) {
+                   treatments.push("GEÇİŞ/BAŞLA: PTH > 600 olduğu için Parikalsitol tedavisine geçilmesi önerilir.");
+                   recommendedDrugs.push('paricalcitol');
+              }
+          }
+          
+          if (hasNoBinder) {
+               treatments.push("BAŞLA: Ayrıca Kalsiyum Asetat/Karbonat (Binder) eklenmesi uygundur.");
+               recommendedDrugs.push('ca_binder');
+          }
+      }
 
       return {
-        title: 'D Vitamini Eksikliği Yönetimi',
-        treatments: [...emergencyTreats, ...treatments],
-        borderColor: 'border-emerald-200',
-        bgColor: 'bg-white',
-        recommendedDrugs: []
+          title: 'Hipokalsemi ve Hiperfosfatemi Yönetimi',
+          treatments: [...emergencyTreats, ...treatments],
+          borderColor: 'border-purple-300',
+          bgColor: 'bg-purple-50',
+          recommendedDrugs: recommendedDrugs
       };
-    }
+  }
+
+  if (hasCinacalcet) {
+      if (numericCa < 8.4) {
+           treatments.push("ACİL KESİN: Kalsiyum < 8.4 olduğu için Sinakalset durdurulmalıdır.");
+      }
+      else if (numericPTH < 300) {
+           treatments.push("KESİN: PTH < 300 (aşırı baskılanma riski) nedeniyle Sinakalset kesilmelidir.");
+      }
+  }
+
+  if (caPProduct >= 55 && numericPTH < 150) {
+      treatments.push("UYARI: Ca x P > 55 ve PTH < 150! Adinamik kemik hastalığı riski yüksektir.");
+      if (hasActiveVitD || hasCinacalcet) {
+          treatments.push("KESİN: Tüm PTH düşürücü tedavileri (D Vitamini, Sinakalset) derhal kesin.");
+      }
+      return {
+          title: 'Yüksek Riskli Adinamik Kemik Hastalığı',
+          treatments: [...emergencyTreats, ...treatments],
+          borderColor: 'border-rose-400',
+          bgColor: 'bg-rose-50',
+          recommendedDrugs: []
+      };
+  }
+
+  if (numericPTH < 150) {
+    if (hasCinacalcet) treatments.push("KESİN: PTH < 150 (Adinamik Kemik). Sinakalset (Kalsimimetik) derhal kesilmelidir.");
+    if (hasActiveVitD) treatments.push("KESİN: PTH < 150 (Adinamik Kemik). Oral veya IV Aktif D Vitamini kesilmelidir.");
+    if (hasCaBinder) treatments.push("KESİN: PTH < 150 (Adinamik Kemik). Kalsiyum içeren fosfor bağlayıcılar kesilmelidir.");
     
-    treatments.push('İZLEM: Diyet ve medikal tedaviye şu an gerek yoktur.');
-    treatments.push('İZLEM: 3-6 ayda bir kontrol.');
+    treatments.push("UYARI: Adinamik kemik hastalığı riski nedeniyle PTH baskılayan tüm tedaviler (Kalsiyumlu bağlayıcılar, Kalsimimetikler, Oral/IV Kalsiyum) durdurulmalıdır.");
+    treatments.push("DEĞERLENDİR: Diyalizat kalsiyumunu düşürmeyi değerlendirin.");
+    
+    let finalTreats = [...emergencyTreats, ...treatments];
+    if(finalTreats.length === 0) finalTreats = ['PTH < 150. Baskılayıcı tedavi vermeyiniz.', 'İZLEM: Takibe devam edin.'];
+
     return {
-        title: 'Prediyaliz: İzlem',
-        treatments: [...emergencyTreats, ...treatments],
-        borderColor: 'border-slate-200',
-        bgColor: 'bg-white',
-        recommendedDrugs: []
+      title: 'Adinamik Kemik Hastalığı Yönetimi',
+      treatments: finalTreats,
+      borderColor: 'border-amber-200',
+      bgColor: 'bg-amber-50',
+      recommendedDrugs: []
     };
   }
+
+  if (numericCa < 8.5) {
+      if (numericPTH > 150) {
+           if (caPProduct < 55) {
+              if(!hasIVVitD && !hasParicalcitol) {
+                  treatments.push("ÖNERİ: Ca < 8.5 ve PTH > 150 olduğu için IV D Vitamini (Parikalsitol/Kalsitriol) başlanması uygundur.");
+                  recommendedDrugs.push('iv_vit_d');
+              } else {
+                  treatments.push("DEVAM: IV D Vitamini tedavisine devam edin.");
+              }
+           }
+      }
+  }
+
+  if (numericCa > 10.0 && hasCaBinder) {
+      treatments.push("KESİN: Kalsiyum > 10.0 olduğu için Kalsiyum içeren bağlayıcıyı kesin.");
+      treatments.push("GEÇ/BAŞLA: Sevelamer veya Lanthanum'a geçin.");
+      recommendedDrugs.push('sevelamer');
+      recommendedDrugs.push('lanthanum');
+      
+      return {
+          title: 'Kalsiyum Yükünün Azaltılması',
+          treatments: [...emergencyTreats, ...treatments],
+          borderColor: 'border-rose-200',
+          bgColor: 'bg-white',
+          recommendedDrugs: recommendedDrugs
+      };
+  }
+
+  if (phosphorus === 'high') {
+      if (numericPTH >= 150 && numericPTH <= 600 && caPProduct < 55) {
+           if (hasOralVitD) {
+               treatments.push("GEÇİŞ: Oral aktif D vitamini yerine daha etkili olan IV forma (Parikalsitol) geçilmesi önerilir.");
+               recommendedDrugs.push('paricalcitol');
+           } else if (hasIVVitD || hasParicalcitol) {
+               treatments.push("DOZ AYARI: IV Aktif D Vitamini/Parikalsitol dozunu PTH (150-600) seviyesine göre titre edin.");
+           }
+      }
+
+      if (hasNoBinder && numericCa < 7.5) {
+          treatments.push("BAŞLA: Kalsiyum Asetat/Karbonat (Hem Ca yükseltir hem P düşürür).");
+          recommendedDrugs.push('ca_binder');
+          
+          return {
+              title: 'Ağır Hipokalsemi ve Hiperfosfatemi',
+              treatments: [...emergencyTreats, ...treatments],
+              borderColor: 'border-rose-300',
+              bgColor: 'bg-rose-50',
+              recommendedDrugs: recommendedDrugs
+          };
+      }
+
+      if (hasNoBinder && numericCa >= 7.5 && numericCa < 8.5) {
+          treatments.push("BAŞLA: Oral Kalsiyum Replasmanı (Ca düşüklüğünü düzeltmek için).");
+          treatments.push("BAŞLA: Kalsiyum Asetat/Karbonat (Binder olarak).");
+          recommendedDrugs.push('ca_binder');
+
+          return {
+              title: 'Hipokalsemi ve Hiperfosfatemi Yönetimi',
+              treatments: [...emergencyTreats, ...treatments],
+              borderColor: 'border-amber-200',
+              bgColor: 'bg-amber-50',
+              recommendedDrugs: recommendedDrugs
+          };
+      }
+
+      if (hasCaBinder && numericCa < 10.5) {
+          treatments.push("GEÇİŞ: Mevcut Kalsiyum içeren bağlayıcıya rağmen Fosfor > 5.5 mg/dL. Sevelamer veya Lanthanum'a geçilmesi önerilir.");
+          recommendedDrugs.push('sevelamer');
+          recommendedDrugs.push('lanthanum');
+
+          return {
+              title: 'Fosfor Bağlayıcı Değişikliği',
+              treatments: [...emergencyTreats, ...treatments],
+              borderColor: 'border-indigo-200',
+              bgColor: 'bg-white',
+              recommendedDrugs: recommendedDrugs
+          };
+      }
+
+      if (!hasSevelamer && !hasLanthanum && !hasCaBinder) {
+           if (numericCa > 10.0) {
+               treatments.push("BAŞLA: Sevelamer veya Lanthanum (Ca yüksek olduğu için).");
+               recommendedDrugs.push('sevelamer');
+           } else {
+               treatments.push("BAŞLA: Kalsiyum Asetat (İlk tercih).");
+               recommendedDrugs.push('ca_binder');
+           }
+      }
+      else if (hasSevelamer || hasLanthanum) {
+          treatments.push("DEVAM/ARTIR: Mevcut kalsiyumsuz bağlayıcı dozunu optimize edin.");
+      }
+      
+      return {
+          title: 'Hiperfosfatemi Yönetimi (P > 5.5 mg/dL)',
+          treatments: [...emergencyTreats, ...treatments],
+          borderColor: 'border-blue-200',
+          bgColor: 'bg-white',
+          recommendedDrugs: recommendedDrugs.length > 0 ? recommendedDrugs : (numericCa > 10 ? ['sevelamer'] : ['ca_binder'])
+      };
+  }
+
+  if (calcium === 'high') {
+    if (hasCaBinder) treatments.push("KESİN: Kalsiyum içeren bağlayıcıları (Ca-Asetat) kesin.");
+    if (hasActiveVitD) treatments.push("KESİN: Aktif D Vitaminini kesin.");
+    
+    if (!hasSevelamer && !hasLanthanum) {
+        treatments.push("BAŞLA: Sevelamer veya Lanthanum (Kalsiyumsuz bağlayıcı).");
+        recommendedDrugs.push('sevelamer');
+    } 
+    
+    if (pth === 'very_high_600' || pth === 'high_300_600') {
+        treatments.push("BAŞLA/DEVAM: Sinakalset (Ca düşürür, ideal tercih).");
+        recommendedDrugs.push('cinacalcet');
+    }
+
+    return {
+      title: 'Hiperkalsemi Yönetimi',
+      treatments: [...emergencyTreats, ...treatments],
+      borderColor: 'border-rose-200',
+      bgColor: 'bg-white',
+      recommendedDrugs: recommendedDrugs
+    };
+  }
+
+  if (phosphorus === 'target') {
+      if (pth === 'target') {
+          let finalTreats = [...emergencyTreats];
+          if (numericPTH >= 150 && numericPTH <= 600 && caPProduct < 55) {
+               if (hasOralVitD) {
+                   finalTreats.push("GEÇİŞ: PTH 150-600 aralığında Oral D Vitamini yerine IV forma (Parikalsitol) geçilmesi önerilir.");
+                   recommendedDrugs.push('paricalcitol');
+               } else if (hasIVVitD || hasParicalcitol) {
+                   finalTreats.push("DOZ AYARI: IV Aktif D Vitamini/Parikalsitol dozunu PTH (150-600) seviyesine göre titre edin.");
+               }
+          }
+          finalTreats.push("DEVAM: Mevcut tedaviye aynen devam edin.");
+          finalTreats.push('İZLEM: 3 ayda bir kontrol.');
+
+          return {
+              title: 'Hedef Değerlerde (P: 3.5-5.5)',
+              treatments: finalTreats,
+              borderColor: 'border-emerald-200',
+              bgColor: 'bg-emerald-50',
+              recommendedDrugs: recommendedDrugs
+          };
+      }
+      if (pth === 'high_300_600' || pth === 'very_high_600') {
+           treatments.push('DEVAM: Fosfor diyeti devam.');
+           
+           if (numericPTH >= 150 && numericPTH <= 600 && caPProduct < 55) {
+               if (hasOralVitD) {
+                   treatments.push("GEÇİŞ: PTH 150-600 aralığında Oral D Vitamini yerine IV forma (Parikalsitol) geçilmesi önerilir.");
+                   recommendedDrugs.push('paricalcitol');
+               } else if (hasIVVitD || hasParicalcitol) {
+                   treatments.push("DOZ AYARI: IV Aktif D Vitamini/Parikalsitol dozunu PTH (150-600) seviyesine göre titre edin.");
+               }
+           }
+
+           if (pth === 'very_high_600') {
+               if (numericCa < 8.4) {
+                   treatments.push("UYARI: PTH yüksek ancak Ca < 8.4 olduğu için Sinakalset başlanamaz.");
+                   if(caPProduct < 55) {
+                       treatments.push("BAŞLA: Aktif D Vitamini (Ca yükseltir, PTH düşürür).");
+                       recommendedDrugs.push('iv_vit_d');
+                   }
+               } else {
+                   if(!hasCinacalcet) { treatments.push("BAŞLA: Sinakalset (PTH ≥ 600)"); recommendedDrugs.push('cinacalcet'); }
+                   else { treatments.push("DEVAM: Sinakalset dozunu titret edin."); recommendedDrugs.push('cinacalcet'); }
+               }
+           } else {
+               if (!hasActiveVitD && !hasCinacalcet && calcium !== 'high' && caPProduct < 55) {
+                   treatments.push("BAŞLA: Parikalsitol (IV).");
+                   recommendedDrugs.push('paricalcitol');
+               }
+           }
+           
+          return {
+              title: 'Sekonder Hiperparatiroidi Tedavisi',
+              treatments: [...emergencyTreats, ...treatments],
+              borderColor: 'border-blue-200',
+              bgColor: 'bg-white',
+              recommendedDrugs: recommendedDrugs
+          };
+      }
+  }
+  
+  treatments.push(hasCaBinder ? 'DEVAM: Kalsiyum Asetat tedavisine devam edin.' : 'BAŞLA: Kalsiyum Asetat (3x1 ile başla).');
+  treatments.push('İZLEM: PTH takibi yapın.');
+
+  return {
+      title: 'Standart Tedavi',
+      treatments: [...emergencyTreats, ...treatments],
+      borderColor: 'border-slate-200',
+      bgColor: 'bg-white',
+      recommendedDrugs: ['ca_binder']
+  };
 }
 </script>
 </body>
